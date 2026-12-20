@@ -9,5 +9,11 @@ fn main() {
     assert(doc_xsd::validate_tree("<feed></x>", x, 6, side, off) == 2 && off == 6);
     assert(doc_xsd::validate_tree("", x, 6, side, off) == 1 && !side);
     assert(doc_xsd::validate_tree(src, "<x a='1' a='2'/>", 6, side, off) == 3 && side && off == 9);
+    assert(doc_xsd::validate_tree("<?xml version='1.0'?><feed><title>&#x41;&#65;<![CDATA[😀]]></title><price>1</price></feed>", x, 6, side, off) == 0);
+    assert(doc_xsd::validate_tree("<feed><title>&bad;</title></feed>", x, 6, side, off) == 4);
+    assert(doc_xsd::validate_tree("<p:feed/>", x, 6, side, off) != 0);
+    assert(doc_xsd::validate_tree("<feed/>", "<p:schema/>", 6, side, off) != 0);
+    assert(doc_xsd::validate_tree("<feed>\xff</feed>", x, 6, side, off) != 0);
+    for rc in 14 { assert(doc_xsd::xsd_diagnostic(rc).len > 0); }
     assert(doc_xsd::validate_tree(src, x, 6, side, off) == 0 && !side); print("E2E OK");
 }
