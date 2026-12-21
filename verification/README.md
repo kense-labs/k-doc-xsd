@@ -1,6 +1,6 @@
 # 有限域契约验证
 
-- 实现提交 `a7e6f36cab08b040ec493d23bd8d26bce120728d`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `7d2d523bf0278fb33a78250e6045b267fa2b339d`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为读取 https://www.w3.org/TR/xmlschema-1/ 中单根匿名 complexType 和 sequence 的子集。检查无命名空间实例的子元素顺序、minOccurs、maxOccurs、unbounded 和 string、integer、boolean、decimal 词法。两份文档共用深度上限，错误标明来源与字节位置。拒绝属性、重复子规则、导入、派生、自定义类型和嵌套复杂类型。
 - [独立判据及枚举](model.k) 生成 180 个观察值，期望为真的有 42 个，为假的有 138 个。
 - 输入边界为三种最小次数、四种最大次数、0–4 个实例和三个整数词法样本，独立检查模式错误、缺项、超量与非法值。端到端另测可选字段、多种类型、空文档、重复属性、错配闭合及重放。
