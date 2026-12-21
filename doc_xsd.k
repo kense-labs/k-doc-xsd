@@ -3,7 +3,7 @@ import std;
 import .internal.markup;
 import .internal.ns;
 struct Rule { lo: i64, hi: i64, min: i64, max: i64, kind: i64 }
-fn xsd_diagnostic(rc: i64) -> const u8[:] { if rc == 9 { return "unsupported or invalid schema"; } if rc == 10 { return "unexpected element"; } if rc == 11 { return "missing required element"; } if rc == 12 { return "invalid simple value"; } if rc == 13 { return "unexpected attribute or text"; } return markup::message(rc); }
+inline fn xsd_diagnostic(rc: i64) -> const u8[:] { if rc == 9 { return "unsupported or invalid schema"; } if rc == 10 { return "unexpected element"; } if rc == 11 { return "missing required element"; } if rc == 12 { return "invalid simple value"; } if rc == 13 { return "unexpected attribute or text"; } return markup::message(rc); }
 fn schema_uri() -> const u8[:] { return "http://www.w3.org/2001/XMLSchema"; }
 fn count(s: const u8[:], upper: bool) -> i64 {
     if upper && s == "unbounded" { return 9223372036854775807; }
