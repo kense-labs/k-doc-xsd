@@ -2,6 +2,11 @@
 
 All notable changes to `k-doc-xsd` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `validate_schema`, `is_valid`, `is_valid_simple_value`, `schema_root_name`, and `schema_element_count` public APIs with E2E tests and verification model coverage.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

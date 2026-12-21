@@ -3,8 +3,13 @@
 建议导入名为 `doc_xsd`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-validate_tree(input, options) -> Result
-xsd_diagnostic(error) -> Diagnostic
+validate_tree(src, xsd, limit, in_schema, off) -> i64
+validate_schema(xsd, limit, off) -> i64
+is_valid(src, xsd, limit) -> bool
+is_valid_simple_value(value, type_name) -> bool
+schema_root_name(xsd, limit, out, off) -> i64
+schema_element_count(xsd, limit, count_out, off) -> i64
+xsd_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

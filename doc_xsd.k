@@ -4,8 +4,8 @@ import .internal.markup;
 import .internal.ns;
 struct Rule { lo: i64, hi: i64, min: i64, max: i64, kind: i64 }
 inline fn xsd_diagnostic(rc: i64) -> const u8[:] { if rc == 9 { return "unsupported or invalid schema"; } if rc == 10 { return "unexpected element"; } if rc == 11 { return "missing required element"; } if rc == 12 { return "invalid simple value"; } if rc == 13 { return "unexpected attribute or text"; } return markup::message(rc); }
-fn schema_uri() -> const u8[:] { return "http://www.w3.org/2001/XMLSchema"; }
-fn count(s: const u8[:], upper: bool) -> i64 {
+inline fn schema_uri() -> const u8[:] { return "http://www.w3.org/2001/XMLSchema"; }
+inline fn count(s: const u8[:], upper: bool) -> i64 {
     if upper && s == "unbounded" { return 9223372036854775807; }
     if s.len == 0 { return -1; } for c in s { if !ascii::is_digit(c) { return -1; } }
     let v, ok = parse_int(s); return if ok { v } else { -1 };
@@ -42,7 +42,7 @@ fn schema(s: const u8[:], limit: i64, rules: Rule[>..]&, data: u8[>..]&, off: i6
     }
     return 0;
 }
-fn valid(value: const u8[:], kind: i64) -> bool {
+inline fn valid(value: const u8[:], kind: i64) -> bool {
     if kind == 1 { return true; } let s = trim(value);
     if kind == 3 { return s == "true" || s == "false" || s == "0" || s == "1"; }
     var dot = false; var digit = false;
@@ -52,6 +52,40 @@ fn valid(value: const u8[:], kind: i64) -> bool {
         if !ascii::is_digit(c) { return false; } digit = true;
     }
     return digit;
+}
+inline fn is_valid_simple_value(value: const u8[:], type_name: const u8[:]) -> bool {
+    let kind = if type_name == "string" { 1 } else if type_name == "integer" { 2 } else if type_name == "boolean" { 3 } else if type_name == "decimal" { 4 } else { 0 };
+    if kind == 0 { return false; }
+    return valid(value, kind);
+}
+fn validate_schema(xsd: const u8[:], limit: i64, off: i64&) -> i64 {
+    var rules: Rule[>..] = []; var names = str("");
+    let rc = schema(xsd, limit, rules, names, off);
+    if rc == 0 { off = xsd.len; }
+    return rc;
+}
+fn schema_root_name(xsd: const u8[:], limit: i64, out: u8[>..]&, off: i64&) -> i64 {
+    out.clear();
+    var rules: Rule[>..] = []; var names = str("");
+    let rc = schema(xsd, limit, rules, names, off);
+    if rc != 0 { return rc; }
+    let root = rules[0];
+    out.append(names[root.lo..root.hi]);
+    off = xsd.len;
+    return 0;
+}
+fn schema_element_count(xsd: const u8[:], limit: i64, count_out: i64&, off: i64&) -> i64 {
+    count_out = 0;
+    var rules: Rule[>..] = []; var names = str("");
+    let rc = schema(xsd, limit, rules, names, off);
+    if rc != 0 { return rc; }
+    count_out = rules.len - 1;
+    off = xsd.len;
+    return 0;
+}
+inline fn is_valid(src: const u8[:], xsd: const u8[:], limit: i64) -> bool {
+    var side = false; var off = 0;
+    return validate_tree(src, xsd, limit, side, off) == 0;
 }
 fn validate_tree(src: const u8[:], xsd: const u8[:], limit: i64, in_schema: bool&, off: i64&) -> i64 {
     in_schema = true; var rules: Rule[>..] = []; var names = str(""); let status = schema(xsd, limit, rules, names, off); if status != 0 { return status; }

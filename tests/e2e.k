@@ -15,5 +15,20 @@ fn main() {
     assert(doc_xsd::validate_tree("<feed/>", "<p:schema/>", 6, side, off) != 0);
     assert(doc_xsd::validate_tree("<feed>\xff</feed>", x, 6, side, off) != 0);
     for rc in 14 { assert(doc_xsd::xsd_diagnostic(rc).len > 0); }
+    assert(doc_xsd::validate_schema(x, 6, off) == 0 && off == x.len);
+    assert(doc_xsd::validate_schema("<p:schema/>", 6, off) == 9);
+    var root_name = str("");
+    assert(doc_xsd::schema_root_name(x, 6, root_name, off) == 0 && root_name == "feed");
+    var elem_count = 0;
+    assert(doc_xsd::schema_element_count(x, 6, elem_count, off) == 0 && elem_count == 3);
+    assert(doc_xsd::is_valid(src, x, 6));
+    assert(!doc_xsd::is_valid("<feed><price>1</price></feed>", x, 6));
+    assert(doc_xsd::is_valid_simple_value("42", "integer"));
+    assert(!doc_xsd::is_valid_simple_value("4.2", "integer"));
+    assert(doc_xsd::is_valid_simple_value("-.5", "decimal"));
+    assert(doc_xsd::is_valid_simple_value("true", "boolean"));
+    assert(!doc_xsd::is_valid_simple_value("yes", "boolean"));
+    assert(doc_xsd::is_valid_simple_value("hello", "string"));
+    assert(!doc_xsd::is_valid_simple_value("hello", "unknown"));
     assert(doc_xsd::validate_tree(src, x, 6, side, off) == 0 && !side); print("E2E OK");
 }

@@ -1,6 +1,6 @@
 package {
     name = "doc_xsd"
-    version = "0.2.2"
+    version = "0.3.0"
     license = "MIT"
     edition = "2026"
     description = "K0251 K 结构约束 (数据格式与安全 / 标记与文档)"
